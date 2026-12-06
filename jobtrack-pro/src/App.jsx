@@ -11,6 +11,7 @@ function App() {
 const [searchTerm, setSearchTerm] = useState("");
 
 const [statusFilter, setStatusFilter] = useState("All");
+const [sortOrder, setSortOrder] = useState("newest");
  const totalApplications = applications.length;
 
   const interviewCount = applications.filter(
@@ -33,6 +34,21 @@ const filteredApplications = applications.filter((app) => {
     statusFilter === "All" || app.status === statusFilter;
 
   return matchesSearch && matchesStatus;
+});
+const sortedApplications = [...filteredApplications].sort((a, b) => {
+  if (sortOrder === "newest") {
+    return new Date(b.applicationDate) - new Date(a.applicationDate);
+  }
+
+  if (sortOrder === "oldest") {
+    return new Date(a.applicationDate) - new Date(b.applicationDate);
+  }
+
+  if (sortOrder === "company") {
+    return a.company.localeCompare(b.company);
+  }
+
+  return 0;
 });
 
 const handleAddApplication = (event) => {
@@ -203,6 +219,14 @@ const handleDeleteApplication = (id) => {
     <option value="Pending">Pending</option>
     <option value="Offer">Offer</option>
   </select>
+  <select
+    value={sortOrder}
+    onChange={(event) => setSortOrder(event.target.value)}
+  >
+    <option value="newest">Newest First</option>
+    <option value="oldest">Oldest First</option>
+    <option value="company">Company Name (A-Z)</option>
+  </select>
 
   <button
     type="button"
@@ -231,7 +255,7 @@ const handleDeleteApplication = (id) => {
   </div>
 ) : (
   <div className="applications-list">
-   {filteredApplications.map((app) => (
+  {sortedApplications.map((app) => (
       <div className="application-card" key={app.id}>
         <div>
           <h3>{app.jobTitle}</h3>
