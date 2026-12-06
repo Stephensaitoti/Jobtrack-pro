@@ -3,7 +3,7 @@ import "./App.css";
 
 function App() {
   const [showModal, setShowModal] = useState(false);
-
+  const [editingId, setEditingId] = useState(null);
   const [applications, setApplications] = useState(() => {
     const savedApplications = localStorage.getItem("jobApplications");
     return savedApplications ? JSON.parse(savedApplications) : [];
@@ -49,7 +49,60 @@ const handleAddApplication = (event) => {
   event.currentTarget.reset();
   setShowModal(false);
 };
-  return (
+const handleEditApplication = (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(event.currentTarget);
+
+  const updatedApplications = applications.map((app) =>
+    app.id === editingId
+      ? {
+          ...app,
+          company: formData.get("company"),
+          jobTitle: formData.get("jobTitle"),
+          location: formData.get("location"),
+          jobType: formData.get("jobType"),
+          applicationDate: formData.get("applicationDate"),
+          status: formData.get("status"),
+          notes: formData.get("notes"),
+        }
+      : app
+  );
+
+  setApplications(updatedApplications);
+
+  localStorage.setItem(
+    "jobApplications",
+    JSON.stringify(updatedApplications)
+  );
+
+setEditingId(null);
+setShowModal(false);
+};
+
+const openEditModal = (id) => {
+  setEditingId(id);
+  setShowModal(true);
+};
+const handleDeleteApplication = (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this application?"
+  );
+
+  if (!confirmDelete) return;
+
+  const updatedApplications = applications.filter(
+    (app) => app.id !== id
+  );
+
+  setApplications(updatedApplications);
+
+  localStorage.setItem(
+    "jobApplications",
+    JSON.stringify(updatedApplications)
+  );
+}; 
+ return (
     <div className="app-container">
       <aside className="sidebar">
         <div className="logo">
@@ -80,7 +133,10 @@ const handleAddApplication = (event) => {
 
           <button
             className="add-button"
-            onClick={() => setShowModal(true)}
+           onClick={() => {
+  setEditingId(null);
+  setShowModal(true);
+}}
           >
             + Add Application
           </button>
@@ -137,6 +193,22 @@ const handleAddApplication = (event) => {
           <p>{app.jobType}</p>
           <span>{app.applicationDate}</span>
         </div>
+        <div className="application-actions">
+          <button
+            type="button"
+            className="view-button"
+            onClick={() => openEditModal(app.id)}
+          >
+            Edit
+          </button>
+<button
+  type="button"
+  className="view-button"
+  onClick={() => handleDeleteApplication(app.id)}
+>
+  Delete
+</button>
+        </div>
       </div>
     ))}
   </div>
@@ -147,14 +219,22 @@ const handleAddApplication = (event) => {
       {showModal && (
         <div className="modal-overlay">
           <div className="modal">
-            <h2>Add New Application</h2>
-            <p>Enter the details of the job you applied for.</p>
-<form className="application-form" onSubmit={handleAddApplication}>
+           <h2>{editingId !== null ? "Edit Application" : "Add New Application"}</h2>
+           <p>
+  {editingId !== null
+    ? "Update the details of your application."
+    : "Enter the details of the job you applied for."}
+</p>
+<form
+  className="application-form"
+  onSubmit={editingId !== null ? handleEditApplication : handleAddApplication}
+>
   <label>Company Name</label>
 <input
   type="text"
   name="company"
   placeholder="e.g. Safaricom"
+  defaultValue={applications.find((app) => app.id === editingId)?.company || ""}
   required
 />
 
@@ -163,6 +243,7 @@ const handleAddApplication = (event) => {
   type="text"
   name="jobTitle"
   placeholder="e.g. SOC Analyst"
+defaultValue={applications.find((app) => app.id === editingId)?.jobTitle || ""}
   required
 />
 
@@ -171,10 +252,14 @@ const handleAddApplication = (event) => {
   type="text"
   name="location"
   placeholder="e.g. Nairobi, Kenya"
+defaultValue={applications.find((app) => app.id === editingId)?.location || ""}
 />
 
 <label>Job Type</label>
-<select name="jobType">
+<select
+  name="jobType"
+  defaultValue={applications.find((app) => app.id === editingId)?.jobType || "Full-time"}
+>
   <option>Full-time</option>
   <option>Part-time</option>
   <option>Internship</option>
@@ -186,11 +271,15 @@ const handleAddApplication = (event) => {
 <input
   type="date"
   name="applicationDate"
+defaultValue={applications.find((app) => app.id === editingId)?.applicationDate || ""}
   required
 />
 
 <label>Application Status</label>
-<select name="status">
+<select
+  name="status"
+  defaultValue={applications.find((app) => app.id === editingId)?.status || "Applied"}
+>
   <option>Applied</option>
   <option>Interview</option>
   <option>Pending</option>
@@ -202,6 +291,7 @@ const handleAddApplication = (event) => {
 <textarea
   name="notes"
   placeholder="Add any important details..."
+defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
 ></textarea>
 
 
