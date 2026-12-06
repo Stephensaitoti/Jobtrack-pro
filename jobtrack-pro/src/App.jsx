@@ -25,6 +25,10 @@ const [sortOrder, setSortOrder] = useState("newest");
   const offerCount = applications.filter(
     (app) => app.status === "Offer"
   ).length;
+const successRate =
+  totalApplications === 0
+    ? 0
+    : Math.round((offerCount / totalApplications) * 100);
 const filteredApplications = applications.filter((app) => {
   const matchesSearch =
     app.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -195,6 +199,11 @@ const handleDeleteApplication = (id) => {
     <h2>{offerCount}</h2>
     <span>Job offers received</span>
   </div>
+<div className="stat-card">
+  <p>Success Rate</p>
+  <h2>{successRate}%</h2>
+  <span>Applications resulting in offers</span>
+</div>
 </section>
          <section className="applications-section">
           <div className="section-header">
