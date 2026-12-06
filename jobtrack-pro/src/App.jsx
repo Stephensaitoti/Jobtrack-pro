@@ -16,10 +16,35 @@ function App() {
     const savedApplications = localStorage.getItem("jobApplications");
     return savedApplications ? JSON.parse(savedApplications) : [];
   });
+const [activities, setActivities] = useState(() => {
+  const savedActivities = localStorage.getItem("jobActivities");
+  return savedActivities ? JSON.parse(savedActivities) : [];
+});
 const [searchTerm, setSearchTerm] = useState("");
 
 const [statusFilter, setStatusFilter] = useState("All");
 const [sortOrder, setSortOrder] = useState("newest");
+
+const addActivity = (type, company, jobTitle, details) => {
+  const newActivity = {
+    id: Date.now(),
+    type,
+    company,
+    jobTitle,
+    details,
+    timestamp: new Date().toISOString(),
+  };
+
+  const updatedActivities = [newActivity, ...activities];
+
+  setActivities(updatedActivities);
+
+  localStorage.setItem(
+    "jobActivities",
+    JSON.stringify(updatedActivities)
+  );
+};
+
  const totalApplications = applications.length;
 
   const interviewCount = applications.filter(
@@ -106,7 +131,12 @@ const handleAddApplication = (event) => {
     "jobApplications",
     JSON.stringify(updatedApplications)
   );
-
+addActivity(
+  "Added",
+  newApplication.company,
+  newApplication.jobTitle,
+  "Application submitted"
+);
   event.currentTarget.reset();
   setShowModal(false);
 };
@@ -114,6 +144,9 @@ const handleEditApplication = (event) => {
   event.preventDefault();
 
   const formData = new FormData(event.currentTarget);
+const existingApplication = applications.find(
+  (app) => app.id === editingId
+);
 
  const updatedApplications = applications.map((app) =>
     app.id === editingId
@@ -136,6 +169,21 @@ const handleEditApplication = (event) => {
     "jobApplications",
     JSON.stringify(updatedApplications)
   );
+const newStatus = formData.get("status");
+
+if (existingApplication && existingApplication.status !== newStatus) {
+  const activityDetails =
+    newStatus === "Offer"
+      ? `Offer received (previous status: ${existingApplication.status})`
+      : `Status changed from ${existingApplication.status} to ${newStatus}`;
+
+  addActivity(
+    newStatus === "Offer" ? "Offer Received" : "Status Updated",
+    existingApplication.company,
+    existingApplication.jobTitle,
+    activityDetails
+  );
+}
 
 setEditingId(null);
 setShowModal(false);
@@ -151,6 +199,9 @@ const handleDeleteApplication = (id) => {
   );
 
   if (!confirmDelete) return;
+const deletedApplication = applications.find(
+  (app) => app.id === id
+);
 
   const updatedApplications = applications.filter(
     (app) => app.id !== id
@@ -162,6 +213,14 @@ const handleDeleteApplication = (id) => {
     "jobApplications",
     JSON.stringify(updatedApplications)
   );
+if (deletedApplication) {
+  addActivity(
+    "Deleted",
+    deletedApplication.company,
+    deletedApplication.jobTitle,
+    "Application deleted"
+  );
+}
 }; 
  return (
     <div className="app-container">
@@ -271,7 +330,40 @@ const handleDeleteApplication = (id) => {
     )}
   </div>
 </section>
+<section className="activity-section">
+  <div className="section-header">
+    <h2>Recent Activity</h2>
+  </div>
 
+  {activities.length === 0 ? (
+    <p>No recent activity yet.</p>
+  ) : (
+    <div className="activity-list">
+      {activities.slice(0, 5).map((activity) => (
+        <div className="activity-item" key={activity.id}>
+          <div className="activity-icon">
+            {activity.type === "Added"
+              ? "📝"
+              : activity.type === "Deleted"
+              ? "🗑️"
+              : activity.type === "Offer Received"
+              ? "🎉"
+              : "🔄"}
+          </div>
+
+          <div className="activity-details">
+            <strong>{activity.type}</strong>
+            <p>{activity.jobTitle} at {activity.company}</p>
+            <span>{activity.details}</span>
+            <small>
+              {new Date(activity.timestamp).toLocaleString()}
+            </small>
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
           <div className="section-header">
             <h2>Recent Applications</h2>
             <button className="view-button">View All</button>

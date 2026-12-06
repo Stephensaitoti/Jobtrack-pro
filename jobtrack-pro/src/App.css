@@ -351,3 +351,86 @@ body {
     font-size: 18px;
   }
 }
+/* Recent Activity Timeline */
+
+.activity-section {
+  background: #ffffff;
+  padding: 24px;
+  margin-top: 25px;
+  margin-bottom: 25px;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.activity-section .section-header {
+  margin-bottom: 20px;
+}
+
+.activity-section h2 {
+  font-size: 20px;
+  color: #1e293b;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.activity-details strong {
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.activity-details p {
+  color: #334155;
+  font-size: 14px;
+  margin: 0;
+}
+
+.activity-details span,
+.activity-details small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .activity-section {
+    padding: 16px;
+  }
+
+  .activity-section h2 {
+    font-size: 18px;
+  }
+}
