@@ -1,4 +1,12 @@
 import { useState } from "react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import "./App.css";
 
 function App() {
@@ -25,6 +33,26 @@ const [sortOrder, setSortOrder] = useState("newest");
   const offerCount = applications.filter(
     (app) => app.status === "Offer"
   ).length;
+const chartData = [
+  {
+    name: "Applied",
+    value: applications.filter((app) => app.status === "Applied").length,
+  },
+  {
+    name: "Pending",
+    value: applications.filter((app) => app.status === "Pending").length,
+  },
+  {
+    name: "Interview",
+    value: applications.filter((app) => app.status === "Interview").length,
+  },
+  {
+    name: "Offer",
+    value: applications.filter((app) => app.status === "Offer").length,
+  },
+];
+
+const chartColors = ["#3b82f6", "#f59e0b", "#8b5cf6", "#10b981"];
 const successRate =
   totalApplications === 0
     ? 0
@@ -206,6 +234,44 @@ const handleDeleteApplication = (id) => {
 </div>
 </section>
          <section className="applications-section">
+
+<section className="chart-section">
+  <div className="section-header">
+    <h2>Application Status Overview</h2>
+  </div>
+
+  <div className="chart-container">
+    {applications.length === 0 ? (
+      <p>No application data available yet.</p>
+    ) : (
+      <ResponsiveContainer width="100%" height={300}>
+        <PieChart>
+          <Pie
+            data={chartData}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            innerRadius={65}
+            outerRadius={100}
+            paddingAngle={3}
+          >
+            {chartData.map((entry, index) => (
+              <Cell
+                key={entry.name}
+                fill={chartColors[index]}
+              />
+            ))}
+          </Pie>
+
+          <Tooltip />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    )}
+  </div>
+</section>
+
           <div className="section-header">
             <h2>Recent Applications</h2>
             <button className="view-button">View All</button>
