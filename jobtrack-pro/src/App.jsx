@@ -8,6 +8,9 @@ function App() {
     const savedApplications = localStorage.getItem("jobApplications");
     return savedApplications ? JSON.parse(savedApplications) : [];
   });
+const [searchTerm, setSearchTerm] = useState("");
+
+const [statusFilter, setStatusFilter] = useState("All");
  const totalApplications = applications.length;
 
   const interviewCount = applications.filter(
@@ -21,6 +24,16 @@ function App() {
   const offerCount = applications.filter(
     (app) => app.status === "Offer"
   ).length;
+const filteredApplications = applications.filter((app) => {
+  const matchesSearch =
+    app.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    app.jobTitle.toLowerCase().includes(searchTerm.toLowerCase());
+
+  const matchesStatus =
+    statusFilter === "All" || app.status === statusFilter;
+
+  return matchesSearch && matchesStatus;
+});
 
 const handleAddApplication = (event) => {
  event.preventDefault();
@@ -54,7 +67,7 @@ const handleEditApplication = (event) => {
 
   const formData = new FormData(event.currentTarget);
 
-  const updatedApplications = applications.map((app) =>
+ const updatedApplications = applications.map((app) =>
     app.id === editingId
       ? {
           ...app,
@@ -172,15 +185,53 @@ const handleDeleteApplication = (id) => {
             <h2>Recent Applications</h2>
             <button className="view-button">View All</button>
           </div>
+<div className="application-filters">
+  <input
+    type="text"
+    placeholder="Search by company or job title..."
+    value={searchTerm}
+    onChange={(event) => setSearchTerm(event.target.value)}
+  />
 
-          {applications.length === 0 ? (
+  <select
+    value={statusFilter}
+    onChange={(event) => setStatusFilter(event.target.value)}
+  >
+    <option value="All">All Statuses</option>
+    <option value="Applied">Applied</option>
+    <option value="Interview">Interview</option>
+    <option value="Pending">Pending</option>
+    <option value="Offer">Offer</option>
+  </select>
+
+  <button
+    type="button"
+    className="view-button"
+    onClick={() => {
+      setSearchTerm("");
+      setStatusFilter("All");
+    }}
+  >
+    Clear Filters
+  </button>
+</div>
+       {filteredApplications.length === 0 ? (
   <div className="empty-state">
-    <h3>No applications yet</h3>
-    <p>Start tracking your job search by adding your first application.</p>
+    {applications.length === 0 ? (
+      <>
+        <h3>No applications yet</h3>
+        <p>Start tracking your job search by adding your first application.</p>
+      </>
+    ) : (
+      <>
+        <h3>No matching applications</h3>
+        <p>Try changing your search or status filter.</p>
+      </>
+    )}
   </div>
 ) : (
   <div className="applications-list">
-    {applications.map((app) => (
+   {filteredApplications.map((app) => (
       <div className="application-card" key={app.id}>
         <div>
           <h3>{app.jobTitle}</h3>
