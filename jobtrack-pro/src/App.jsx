@@ -26,6 +26,13 @@ function App() {
     const savedInterviews = localStorage.getItem("jobInterviews");
     return savedInterviews ? JSON.parse(savedInterviews) : [];
   });
+  const [companies, setCompanies] = useState(() => {
+    const savedCompanies = localStorage.getItem("jobCompanies");
+    return savedCompanies ? JSON.parse(savedCompanies) : [];
+  });
+
+  const [showCompanyModal, setShowCompanyModal] = useState(false);
+  const [editingCompanyId, setEditingCompanyId] = useState(null);
   const [showInterviewModal, setShowInterviewModal] = useState(false);
   const [editingInterviewId, setEditingInterviewId] = useState(null);
 const [activities, setActivities] = useState(() => {
@@ -258,6 +265,89 @@ if (deletedApplication) {
   );
 }
 };
+
+  const handleAddCompany = (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const newCompany = {
+      id: Date.now(),
+      name: formData.get("name"),
+      industry: formData.get("industry"),
+      website: formData.get("website"),
+      location: formData.get("location"),
+      contactPerson: formData.get("contactPerson"),
+      contactEmail: formData.get("contactEmail"),
+      notes: formData.get("notes"),
+    };
+
+    const updatedCompanies = [...companies, newCompany];
+
+    setCompanies(updatedCompanies);
+
+    localStorage.setItem(
+      "jobCompanies",
+      JSON.stringify(updatedCompanies)
+    );
+
+    setShowCompanyModal(false);
+  };
+
+  const openCompanyEditModal = (id) => {
+    setEditingCompanyId(id);
+    setShowCompanyModal(true);
+  };
+
+  const handleEditCompany = (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const updatedCompanies = companies.map((company) =>
+      company.id === editingCompanyId
+        ? {
+            ...company,
+            name: formData.get("name"),
+            industry: formData.get("industry"),
+            website: formData.get("website"),
+            location: formData.get("location"),
+            contactPerson: formData.get("contactPerson"),
+            contactEmail: formData.get("contactEmail"),
+            notes: formData.get("notes"),
+          }
+        : company
+    );
+
+    setCompanies(updatedCompanies);
+
+    localStorage.setItem(
+      "jobCompanies",
+      JSON.stringify(updatedCompanies)
+    );
+
+    setEditingCompanyId(null);
+    setShowCompanyModal(false);
+  };
+
+  const handleDeleteCompany = (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this company?"
+    );
+
+    if (!confirmDelete) return;
+
+    const updatedCompanies = companies.filter(
+      (company) => company.id !== id
+    );
+
+    setCompanies(updatedCompanies);
+
+    localStorage.setItem(
+      "jobCompanies",
+      JSON.stringify(updatedCompanies)
+    );
+  };
 
   const openInterviewEditModal = (id) => {
     setEditingInterviewId(id);
@@ -680,6 +770,53 @@ if (deletedApplication) {
             )}
           </section>
         )}
+        {activeSection === "Companies" && (
+          <section className="companies-section">
+            <div className="section-header">
+              <h2>Company Management</h2>
+              <button
+                className="add-button"
+                type="button"
+                onClick={() => setShowCompanyModal(true)}
+              >
+                + Add Company
+              </button>
+            </div>
+
+            {companies.length === 0 ? (
+              <div className="empty-state">
+                <h3>No companies added yet</h3>
+                <p>Your saved companies will appear here.</p>
+              </div>
+            ) : (
+              <div className="companies-list">
+                {companies.map((company) => (
+                  <div className="company-card" key={company.id}>
+                    <h3>{company.name}</h3>
+                    <p>{company.industry}</p>
+                    <span>{company.location}</span>
+                    <div className="form-actions">
+                      <button
+                        type="button"
+                        className="view-button"
+                        onClick={() => openCompanyEditModal(company.id)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => handleDeleteCompany(company.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       {showModal && (
@@ -854,6 +991,97 @@ defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
 
                 <button type="submit" className="add-button">
                   {editingInterviewId !== null ? "Update Interview" : "Save Interview"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showCompanyModal && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h2>{editingCompanyId !== null ? "Edit Company" : "Add New Company"}</h2>
+            <p>
+              {editingCompanyId !== null
+                ? "Update the details of this company."
+                : "Enter the details of the company you want to track."}
+            </p>
+
+            <form
+              className="application-form"
+              onSubmit={editingCompanyId !== null ? handleEditCompany : handleAddCompany}
+            >
+              <label>Company Name</label>
+              <input
+                type="text"
+                name="name"
+                placeholder="e.g. Safaricom"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.name || ""}
+                required
+              />
+
+              <label>Industry</label>
+              <input
+                type="text"
+                name="industry"
+                placeholder="e.g. Telecommunications"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.industry || ""}
+              />
+
+              <label>Website</label>
+              <input
+                type="url"
+                name="website"
+                placeholder="https://example.com"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.website || ""}
+              />
+
+              <label>Location</label>
+              <input
+                type="text"
+                name="location"
+                placeholder="e.g. Nairobi, Kenya"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.location || ""}
+              />
+
+              <label>Contact Person</label>
+              <input
+                type="text"
+                name="contactPerson"
+                placeholder="Contact person's name"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.contactPerson || ""}
+              />
+
+              <label>Contact Email</label>
+              <input
+                type="email"
+                name="contactEmail"
+                placeholder="contact@example.com"
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.contactEmail || ""}
+              />
+
+              <label>Notes</label>
+              <textarea
+                name="notes"
+                placeholder="Add company details or notes..."
+                defaultValue={companies.find((company) => company.id === editingCompanyId)?.notes || ""}
+              />
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="view-button"
+                  onClick={() => {
+                    setShowCompanyModal(false);
+                    setEditingCompanyId(null);
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="add-button">
+                  {editingCompanyId !== null ? "Update Company" : "Save Company"}
                 </button>
               </div>
             </form>
