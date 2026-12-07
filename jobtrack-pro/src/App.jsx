@@ -21,6 +21,13 @@ function App() {
     const savedApplications = localStorage.getItem("jobApplications");
     return savedApplications ? JSON.parse(savedApplications) : [];
   });
+
+  const [interviews, setInterviews] = useState(() => {
+    const savedInterviews = localStorage.getItem("jobInterviews");
+    return savedInterviews ? JSON.parse(savedInterviews) : [];
+  });
+  const [showInterviewModal, setShowInterviewModal] = useState(false);
+  const [editingInterviewId, setEditingInterviewId] = useState(null);
 const [activities, setActivities] = useState(() => {
   const savedActivities = localStorage.getItem("jobActivities");
   return savedActivities ? JSON.parse(savedActivities) : [];
@@ -29,6 +36,7 @@ const [searchTerm, setSearchTerm] = useState("");
 
 const [statusFilter, setStatusFilter] = useState("All");
 const [sortOrder, setSortOrder] = useState("newest");
+const [activeSection, setActiveSection] = useState("Dashboard");
 
 const addActivity = (type, company, jobTitle, details) => {
   const newActivity = {
@@ -250,6 +258,96 @@ if (deletedApplication) {
   );
 }
 };
+
+  const openInterviewEditModal = (id) => {
+    setEditingInterviewId(id);
+    setShowInterviewModal(true);
+  };
+
+  const handleDeleteInterview = (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this interview?"
+    );
+
+    if (!confirmDelete) return;
+
+    const updatedInterviews = interviews.filter(
+      (interview) => interview.id !== id
+    );
+
+    setInterviews(updatedInterviews);
+
+    localStorage.setItem(
+      "jobInterviews",
+      JSON.stringify(updatedInterviews)
+    );
+  };
+
+  const handleEditInterview = (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const updatedInterviews = interviews.map((interview) =>
+      interview.id === editingInterviewId
+        ? {
+            ...interview,
+            company: formData.get("company"),
+            jobTitle: formData.get("jobTitle"),
+            date: formData.get("date"),
+            time: formData.get("time"),
+            type: formData.get("type"),
+            location: formData.get("location"),
+            status: formData.get("status"),
+            notes: formData.get("notes"),
+          }
+        : interview
+    );
+
+    setInterviews(updatedInterviews);
+
+    localStorage.setItem(
+      "jobInterviews",
+      JSON.stringify(updatedInterviews)
+    );
+
+    setEditingInterviewId(null);
+    setShowInterviewModal(false);
+  };
+
+  const handleAddInterview = (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+
+    const newInterview = {
+      id: Date.now(),
+      company: formData.get("company"),
+      jobTitle: formData.get("jobTitle"),
+      date: formData.get("date"),
+      time: formData.get("time"),
+      type: formData.get("type"),
+      location: formData.get("location"),
+      status: formData.get("status"),
+      notes: formData.get("notes"),
+    };
+
+    const updatedInterviews = [...interviews, newInterview];
+
+    setInterviews(updatedInterviews);
+
+    localStorage.setItem(
+      "jobInterviews",
+      JSON.stringify(updatedInterviews)
+    );
+
+    setShowInterviewModal(false);
+  };
+
+ const selectedInterview = interviews.find(
+    (interview) => interview.id === editingInterviewId
+  );
+
  return (
     <div className="app-container">
       <aside className="sidebar">
@@ -260,30 +358,26 @@ if (deletedApplication) {
 
 
 <nav className="sidebar-nav">
-  <a href="#" className="nav-link active">
-    <span className="nav-icon" aria-hidden="true">▦</span>
-    <span>Dashboard</span>
-  </a>
-
-  <a href="#" className="nav-link">
-    <span className="nav-icon" aria-hidden="true">▤</span>
-    <span>Applications</span>
-  </a>
-
-  <a href="#" className="nav-link">
-    <span className="nav-icon" aria-hidden="true">◷</span>
-    <span>Interviews</span>
-  </a>
-
-  <a href="#" className="nav-link">
-    <span className="nav-icon" aria-hidden="true">▣</span>
-    <span>Companies</span>
-  </a>
-
-  <a href="#" className="nav-link">
-    <span className="nav-icon" aria-hidden="true">⚙</span>
-    <span>Settings</span>
-  </a>
+  {["Dashboard", "Applications", "Interviews", "Companies", "Settings"].map((section) => (
+    <a
+      href="#"
+      key={section}
+      className={`nav-link ${activeSection === section ? "active" : ""}`}
+      onClick={(event) => {
+        event.preventDefault();
+        setActiveSection(section);
+      }}
+    >
+      <span className="nav-icon" aria-hidden="true">
+        {section === "Dashboard" ? "▦"
+          : section === "Applications" ? "▤"
+          : section === "Interviews" ? "◷"
+          : section === "Companies" ? "▣"
+          : "⚙"}
+      </span>
+      <span>{section}</span>
+    </a>
+  ))}
 </nav>
 
         <div className="sidebar-footer">
@@ -295,7 +389,7 @@ if (deletedApplication) {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <h1>Dashboard</h1>
+            <h1>{activeSection}</h1>
             <p>Welcome back! Here's your job search overview.</p>
           </div>
 
@@ -310,6 +404,8 @@ if (deletedApplication) {
           </button>
         </header>
 
+        {activeSection === "Dashboard" && (
+          <>
        <section className="stats-grid">
   <div className="stat-card">
     <p>Total Applications</p>
@@ -437,6 +533,10 @@ if (deletedApplication) {
     </div>
   )}
 </section>
+          </>
+        )}
+
+        {activeSection === "Applications" && (
           <section className="applications-section">
 <div className="section-header">
             <h2>Recent Applications</h2>
@@ -530,6 +630,56 @@ if (deletedApplication) {
   </div>
 )}
         </section>
+        )}
+
+        {activeSection === "Interviews" && (
+          <section className="interviews-section">
+            <div className="section-header">
+              <h2>Interview Management</h2>
+              <button
+                className="add-button"
+                type="button"
+                onClick={() => setShowInterviewModal(true)}
+              >
+                + Add Interview
+              </button>
+            </div>
+
+            {interviews.length === 0 ? (
+              <div className="empty-state">
+                <h3>No interviews scheduled yet</h3>
+                <p>Your upcoming interviews will appear here.</p>
+              </div>
+            ) : (
+              <div className="interviews-list">
+                {interviews.map((interview) => (
+                  <div className="interview-card" key={interview.id}>
+                    <h3>{interview.jobTitle}</h3>
+                    <p>{interview.company}</p>
+                    <span>{interview.date} at {interview.time}</span>
+                    <p>{interview.type} · {interview.status}</p>
+                    <div className="form-actions">
+                      <button
+                        type="button"
+                        className="view-button"
+                        onClick={() => openInterviewEditModal(interview.id)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => handleDeleteInterview(interview.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
       {showModal && (
@@ -626,6 +776,87 @@ defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
   </div>
 </form>
 
+          </div>
+        </div>
+      )}
+
+      {showInterviewModal && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h2>{editingInterviewId !== null ? "Edit Interview" : "Schedule New Interview"}</h2>
+            <p>{editingInterviewId !== null ? "Update your interview details." : "Enter the details of your upcoming interview."}</p>
+
+            <form className="application-form" onSubmit={editingInterviewId !== null ? handleEditInterview : handleAddInterview}>
+              <label>Company Name</label>
+              <input
+                type="text"
+                name="company"
+                defaultValue={selectedInterview?.company || ""}
+                placeholder="e.g. Safaricom"
+                required
+              />
+
+              <label>Job Title</label>
+              <input
+                type="text"
+                name="jobTitle"
+                defaultValue={selectedInterview?.jobTitle || ""}
+                placeholder="e.g. SOC Analyst"
+                required
+              />
+
+              <label>Interview Date</label>
+              <input type="date" name="date" defaultValue={selectedInterview?.date || ""} required />
+
+              <label>Interview Time</label>
+              <input type="time" name="time" defaultValue={selectedInterview?.time || ""} required />
+
+              <label>Interview Type</label>
+              <select name="type" defaultValue={selectedInterview?.type || "Online"}>
+                <option>Online</option>
+                <option>Phone</option>
+                <option>In-person</option>
+              </select>
+
+              <label>Location or Meeting Link</label>
+              <input
+                type="text"
+                name="location"
+                defaultValue={selectedInterview?.location || ""}
+                placeholder="Enter office location or meeting link"
+              />
+
+              <label>Interview Status</label>
+              <select name="status" defaultValue={selectedInterview?.status || "Scheduled"}>
+                <option>Scheduled</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+
+              <label>Notes</label>
+              <textarea
+                name="notes"
+                defaultValue={selectedInterview?.notes || ""}
+                placeholder="Add preparation notes or important details..."
+              />
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="view-button"
+                  onClick={() => {
+                    setShowInterviewModal(false);
+                    setEditingInterviewId(null);
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="add-button">
+                  {editingInterviewId !== null ? "Update Interview" : "Save Interview"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
