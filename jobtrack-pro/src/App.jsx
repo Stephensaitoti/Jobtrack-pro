@@ -44,6 +44,24 @@ const [searchTerm, setSearchTerm] = useState("");
 const [statusFilter, setStatusFilter] = useState("All");
 const [sortOrder, setSortOrder] = useState("newest");
 const [activeSection, setActiveSection] = useState("Dashboard");
+const [selectedApplicationId, setSelectedApplicationId] = useState(null);
+
+const selectedApplication = applications.find(
+  (app) => app.id === selectedApplicationId
+);
+
+const selectedCompany = companies.find(
+  (company) =>
+    String(company.id) === String(selectedApplication?.companyId)
+);
+
+const relatedInterviews = selectedApplication
+  ? interviews.filter(
+      (interview) =>
+        interview.company === selectedApplication.company &&
+        interview.jobTitle === selectedApplication.jobTitle
+    )
+  : [];
 
 const addActivity = (type, company, jobTitle, details) => {
   const newActivity = {
@@ -702,6 +720,87 @@ if (deletedApplication) {
     Clear Filters
   </button>
 </div>
+       {selectedApplication ? (
+          <div className="application-details">
+            <div className="section-header">
+              <h2>Application Details</h2>
+              <button
+                type="button"
+                className="view-button"
+                onClick={() => setSelectedApplicationId(null)}
+              >
+                ← Back to Applications
+              </button>
+            </div>
+
+            <div className="application-card">
+              <div>
+                <h3>{selectedApplication.jobTitle}</h3>
+                <p>{selectedApplication.company}</p>
+                <span>{selectedApplication.location}</span>
+              </div>
+
+              <div>
+                <strong>{selectedApplication.status}</strong>
+                <p>{selectedApplication.jobType}</p>
+                <span>Applied: {selectedApplication.applicationDate}</span>
+              </div>
+
+              <div>
+                <h3>Application Notes</h3>
+                <p>{selectedApplication.notes || "No notes added."}</p>
+              </div>
+            </div>
+
+            <div className="application-card">
+              <div>
+                <h3>Company Information</h3>
+                <p>Industry: {selectedCompany?.industry || "Not available"}</p>
+                <p>Location: {selectedCompany?.location || "Not available"}</p>
+                <p>Contact: {selectedCompany?.contactPerson || "Not available"}</p>
+                <p>Email: {selectedCompany?.contactEmail || "Not available"}</p>
+                <p>
+                  Website: {selectedCompany?.website ? (
+                    <a href={selectedCompany.website} target="_blank" rel="noreferrer">
+                      {selectedCompany.website}
+                    </a>
+                  ) : "Not available"}
+                </p>
+              </div>
+            </div>
+
+            <div className="application-card">
+              <div>
+                <h3>Related Interviews</h3>
+
+                {relatedInterviews.length === 0 ? (
+                  <p>No interviews linked to this application yet.</p>
+                ) : (
+                  relatedInterviews.map((interview) => (
+                    <div key={interview.id}>
+                      <h4>{interview.jobTitle}</h4>
+                      <p>{interview.date} at {interview.time}</p>
+                      <p>{interview.type} · {interview.status}</p>
+                      <p>{interview.location}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="view-button"
+              onClick={() => {
+                setSelectedApplicationId(null);
+                openEditModal(selectedApplication.id);
+              }}
+            >
+              Edit Application
+            </button>
+          </div>
+        ) : (
+          <>
        {filteredApplications.length === 0 ? (
   <div className="empty-state">
     {applications.length === 0 ? (
@@ -735,6 +834,13 @@ if (deletedApplication) {
           <button
             type="button"
             className="view-button"
+            onClick={() => setSelectedApplicationId(app.id)}
+          >
+            View Details
+          </button>
+          <button
+            type="button"
+            className="view-button"
             onClick={() => openEditModal(app.id)}
           >
             Edit
@@ -751,6 +857,8 @@ if (deletedApplication) {
     ))}
   </div>
 )}
+          </>
+        )}
         </section>
         )}
 
