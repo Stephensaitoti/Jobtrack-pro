@@ -6,6 +6,11 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
 } from "recharts";
 import "./App.css";
 
@@ -78,6 +83,29 @@ const chartData = [
 ];
 
 const chartColors = ["#3b82f6", "#f59e0b", "#8b5cf6", "#10b981"];
+const monthlyApplicationData = Array.from({ length: 6 }, (_, index) => {
+  const monthDate = new Date();
+
+  monthDate.setDate(1);
+  monthDate.setMonth(monthDate.getMonth() - (5 - index));
+
+  const monthKey = `${monthDate.getFullYear()}-${String(
+    monthDate.getMonth() + 1
+  ).padStart(2, "0")}`;
+
+  return {
+    month: monthDate.toLocaleString("en-US", {
+      month: "short",
+      year: "2-digit",
+    }),
+
+    applications: applications.filter((app) => {
+      if (!app.applicationDate) return false;
+
+      return app.applicationDate.slice(0, 7) === monthKey;
+    }).length,
+  };
+});
 const successRate =
   totalApplications === 0
     ? 0
@@ -326,6 +354,31 @@ if (deletedApplication) {
           <Tooltip />
           <Legend />
         </PieChart>
+      </ResponsiveContainer>
+    )}
+  </div>
+</section>
+<section className="monthly-chart-section">
+  <div className="section-header">
+    <h2>Monthly Application Trend</h2>
+  </div>
+
+  <div className="monthly-chart-container">
+    {applications.length === 0 ? (
+      <p>No application data available yet.</p>
+    ) : (
+      <ResponsiveContainer width="100%" height={300}>
+        <BarChart data={monthlyApplicationData}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="month" />
+          <YAxis allowDecimals={false} />
+          <Tooltip />
+          <Bar
+            dataKey="applications"
+            fill="#3b82f6"
+            radius={[6, 6, 0, 0]}
+          />
+        </BarChart>
       </ResponsiveContainer>
     )}
   </div>
