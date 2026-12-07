@@ -249,7 +249,7 @@ if (deletedApplication) {
     "Application deleted"
   );
 }
-}; 
+};
  return (
     <div className="app-container">
       <aside className="sidebar">
@@ -258,13 +258,33 @@ if (deletedApplication) {
           <h2>JobTrack Pro</h2>
         </div>
 
-        <nav className="sidebar-nav">
-          <a href="#" className="nav-link active">Dashboard</a>
-          <a href="#" className="nav-link">Applications</a>
-          <a href="#" className="nav-link">Interviews</a>
-          <a href="#" className="nav-link">Companies</a>
-          <a href="#" className="nav-link">Settings</a>
-        </nav>
+
+<nav className="sidebar-nav">
+  <a href="#" className="nav-link active">
+    <span className="nav-icon" aria-hidden="true">▦</span>
+    <span>Dashboard</span>
+  </a>
+
+  <a href="#" className="nav-link">
+    <span className="nav-icon" aria-hidden="true">▤</span>
+    <span>Applications</span>
+  </a>
+
+  <a href="#" className="nav-link">
+    <span className="nav-icon" aria-hidden="true">◷</span>
+    <span>Interviews</span>
+  </a>
+
+  <a href="#" className="nav-link">
+    <span className="nav-icon" aria-hidden="true">▣</span>
+    <span>Companies</span>
+  </a>
+
+  <a href="#" className="nav-link">
+    <span className="nav-icon" aria-hidden="true">⚙</span>
+    <span>Settings</span>
+  </a>
+</nav>
 
         <div className="sidebar-footer">
           <p>Built by</p>
@@ -320,7 +340,7 @@ if (deletedApplication) {
   <span>Applications resulting in offers</span>
 </div>
 </section>
-         <section className="applications-section">
+
 
 <section className="chart-section">
   <div className="section-header">
@@ -417,7 +437,8 @@ if (deletedApplication) {
     </div>
   )}
 </section>
-          <div className="section-header">
+          <section className="applications-section">
+<div className="section-header">
             <h2>Recent Applications</h2>
             <button className="view-button">View All</button>
           </div>
@@ -604,7 +625,7 @@ defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
     </button>
   </div>
 </form>
-          
+
           </div>
         </div>
       )}

@@ -44,13 +44,34 @@ body {
   margin-top: 50px;
 }
 
+
 .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: #cbd5e1;
   text-decoration: none;
   padding: 13px;
   border-radius: 8px;
-  transition: 0.3s;
+  transition: background 0.3s ease, color 0.3s ease;
+  font-size: 14px;
 }
+
+.nav-icon {
+  width: 22px;
+  min-width: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: #2563eb;
+  color: white;
+}
+
 
 .nav-link:hover,
 .nav-link.active {
@@ -110,12 +131,21 @@ body {
   margin-bottom: 35px;
 }
 
+
 .stat-card {
-  background: white;
+  background: #ffffff;
   padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+}
+
 
 .stat-card p {
   color: #64748b;
@@ -195,35 +225,6 @@ body {
   }
 }
 
-@media (max-width: 480px) {
-  .sidebar {
-    width: 70px;
-    padding: 20px 8px;
-  }
-
-  .logo h2,
-  .sidebar-footer,
-  .nav-link {
-    font-size: 0;
-  }
-
-  .logo span {
-    font-size: 24px;
-  }
-
-  .nav-link {
-    padding: 15px 5px;
-    text-align: center;
-  }
-
-  .nav-link::first-letter {
-    font-size: 16px;
-  }
-
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
 
 /* Modal Overlay */
 .modal-overlay {
@@ -458,8 +459,7 @@ body {
 .monthly-chart-container {
   width: 100%;
   min-height: 300px;
-  display: flex;
-  align-items: center;
+  display: flex;  align-items: center;
   justify-content: center;
 }
 
@@ -479,6 +479,7 @@ body {
   }
 }
 
+
 /* Improved Mobile Navigation */
 @media (max-width: 480px) {
   .app-container {
@@ -487,6 +488,7 @@ body {
 
   .sidebar {
     width: 100%;
+    min-width: 0;
     padding: 16px;
     gap: 14px;
   }
@@ -499,21 +501,168 @@ body {
     display: none;
   }
 
-  .sidebar-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 0;
-  }
+ .sidebar-nav {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 0;
+}
+
+
 
   .nav-link {
-    flex: 1 1 auto;
-    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
     padding: 10px 8px;
-    text-align: center;
+    font-size: 12px;
   }
 
+  .nav-icon {
+    width: 20px;
+    min-width: 20px;
+    font-size: 16px;
+  }
+.stats-grid {
+  grid-template-columns: 1fr;
+}
   .main-content {
+    width: 100%;
+    min-width: 0;
     padding: 16px;
   }
 }
+
+
+
+
+
+/* Mobile Dashboard Header Fix */
+@media (max-width: 480px) {
+  .topbar {
+    width: 100%;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .topbar > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .topbar h1 {
+    font-size: 26px;
+  }
+
+  .topbar p {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  .add-button {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+
+/* Mobile Application Filters */
+@media (max-width: 480px) {
+  .application-filters {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .application-filters input,
+  .application-filters select,
+  .application-filters button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .applications-section {
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .applications-section .section-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+}
+
+
+/* Responsive Application Cards */
+.application-card {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.application-card h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.application-card p {
+  margin-bottom: 5px;
+  color: #475569;
+}
+
+.application-card span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.application-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .application-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px 0;
+  }
+
+  .application-card > div {
+    min-width: 0;
+  }
+
+  .application-card h3 {
+    font-size: 16px;
+  }
+
+  .application-actions {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .application-actions button {
+    flex: 1;
+    min-height: 42px;
+  }
+}
+
