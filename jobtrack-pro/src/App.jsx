@@ -154,10 +154,18 @@ const sortedApplications = [...filteredApplications].sort((a, b) => {
 const handleAddApplication = (event) => {
  event.preventDefault();
   const formData = new FormData(event.currentTarget);
+  const selectedCompanyId = formData.get("companyId");
+  const selectedCompany = companies.find(
+    (company) => String(company.id) === selectedCompanyId
+  );
+  const legacyCompany = selectedCompanyId?.startsWith("legacy:")
+    ? selectedCompanyId.slice(7)
+    : null;
 
   const newApplication = {
     id: Date.now(),
-    company: formData.get("company"),
+    companyId: selectedCompany?.id ?? null,
+    company: selectedCompany?.name ?? legacyCompany ?? "",
     jobTitle: formData.get("jobTitle"),
     location: formData.get("location"),
     jobType: formData.get("jobType"),
@@ -187,15 +195,28 @@ const handleEditApplication = (event) => {
   event.preventDefault();
 
   const formData = new FormData(event.currentTarget);
-const existingApplication = applications.find(
-  (app) => app.id === editingId
-);
+  const existingApplication = applications.find(
+    (app) => app.id === editingId
+  );
+  const selectedCompanyId = formData.get("companyId");
+  const selectedCompany = companies.find(
+    (company) => String(company.id) === selectedCompanyId
+  );
+  const legacyCompany = selectedCompanyId?.startsWith("legacy:")
+    ? selectedCompanyId.slice(7)
+    : null;
+  const companyName =
+    selectedCompany?.name ??
+    legacyCompany ??
+    existingApplication?.company ??
+    "";
 
  const updatedApplications = applications.map((app) =>
     app.id === editingId
       ? {
           ...app,
-          company: formData.get("company"),
+          companyId: selectedCompany?.id ?? null,
+          company: companyName,
           jobTitle: formData.get("jobTitle"),
           location: formData.get("location"),
           jobType: formData.get("jobType"),
@@ -331,6 +352,17 @@ if (deletedApplication) {
   };
 
   const handleDeleteCompany = (id) => {
+    const linkedApplications = applications.filter(
+      (app) => String(app.companyId) === String(id)
+    );
+
+    if (linkedApplications.length > 0) {
+      window.alert(
+        `Cannot delete this company because ${linkedApplications.length} application(s) are linked to it.`
+      );
+      return;
+    }
+
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this company?"
     );
@@ -833,13 +865,41 @@ if (deletedApplication) {
   onSubmit={editingId !== null ? handleEditApplication : handleAddApplication}
 >
   <label>Company Name</label>
-<input
-  type="text"
-  name="company"
-  placeholder="e.g. Safaricom"
-  defaultValue={applications.find((app) => app.id === editingId)?.company || ""}
+<select
+  name="companyId"
+  defaultValue={(() => {
+    const app = applications.find((app) => app.id === editingId);
+    const linkedCompany = companies.find(
+      (company) => String(company.id) === String(app?.companyId)
+    );
+
+    if (linkedCompany) return String(linkedCompany.id);
+    if (app?.company) return `legacy:${app.company}`;
+    return "";
+  })()}
   required
-/>
+>
+  <option value="">Select a company</option>
+
+  {companies.map((company) => (
+    <option key={company.id} value={String(company.id)}>
+      {company.name}
+    </option>
+  ))}
+
+  {(() => {
+    const app = applications.find((item) => item.id === editingId);
+    const isLinked = companies.some(
+      (company) => String(company.id) === String(app?.companyId)
+    );
+
+    return app?.company && !isLinked ? (
+      <option value={`legacy:${app.company}`}>
+        {app.company} (not in Companies)
+      </option>
+    ) : null;
+  })()}
+</select>
 
 <label>Job Title</label>
 <input
