@@ -39,6 +39,11 @@ const [activities, setActivities] = useState(() => {
   const savedActivities = localStorage.getItem("jobActivities");
   return savedActivities ? JSON.parse(savedActivities) : [];
 });
+
+const [dismissedReminders, setDismissedReminders] = useState(() => {
+  const savedDismissals = localStorage.getItem("jobReminderDismissals");
+  return savedDismissals ? JSON.parse(savedDismissals) : [];
+});
 const [searchTerm, setSearchTerm] = useState("");
 
 const [statusFilter, setStatusFilter] = useState("All");
@@ -260,6 +265,111 @@ const overdueFollowUps = applications
 const completedFollowUps = applications.filter(
   (app) => app.followUpStatus === "Completed"
 );
+
+// Smart Application Reminder Engine
+const reminderItems = [
+  ...applications
+    .filter(
+      (app) =>
+        app.followUpDate &&
+        app.followUpStatus !== "Completed" &&
+        !["Rejected", "Offer"].includes(app.status) &&
+        app.followUpDate <= todayKey
+    )
+    .map((app) => ({
+      id: `followup-${app.id}`,
+      type: "Follow-up",
+      company: app.company,
+      jobTitle: app.jobTitle,
+      date: app.followUpDate,
+      priority: app.followUpDate < todayKey ? "Urgent" : "High",
+      message:
+        app.followUpDate < todayKey
+          ? "This follow-up is overdue."
+          : "Your follow-up is due today.",
+    })),
+
+  ...applications
+    .filter((app) => {
+      if (!["Applied", "Pending"].includes(app.status)) return false;
+      if (!app.applicationDate) return false;
+
+      const elapsedDays = Math.floor(
+        (new Date(todayKey + "T00:00:00") -
+          new Date(app.applicationDate + "T00:00:00")) /
+          86400000
+      );
+
+      return elapsedDays >= 7;
+    })
+    .map((app) => {
+      const elapsedDays = Math.floor(
+        (new Date(todayKey + "T00:00:00") -
+          new Date(app.applicationDate + "T00:00:00")) /
+          86400000
+      );
+
+      return {
+        id: `waiting-${app.id}`,
+        type: "Waiting for Response",
+        company: app.company,
+        jobTitle: app.jobTitle,
+        date: app.applicationDate,
+        priority: elapsedDays >= 14 ? "Urgent" : "Medium",
+        message: `Awaiting a response for ${elapsedDays} days.`,
+      };
+    }),
+
+  ...interviews
+    .filter((interview) => {
+      if (interview.status !== "Scheduled" || !interview.date) {
+        return false;
+      }
+
+      const daysUntil = Math.floor(
+        (new Date(interview.date + "T00:00:00") -
+          new Date(todayKey + "T00:00:00")) /
+          86400000
+      );
+
+      return daysUntil >= 0 && daysUntil <= 7;
+    })
+    .map((interview) => ({
+      id: `interview-${interview.id}`,
+      type: "Upcoming Interview",
+      company: interview.company,
+      jobTitle: interview.jobTitle,
+      date: interview.date,
+      priority: "Upcoming",
+      message: `Interview scheduled${interview.time ? ` at ${interview.time}` : ""}.`,
+    })),
+];
+
+const reminderPriority = {
+  Urgent: 1,
+  High: 2,
+  Medium: 3,
+  Upcoming: 4,
+};
+
+const activeReminders = reminderItems
+  .filter((reminder) => !dismissedReminders.includes(reminder.id))
+  .sort(
+    (a, b) =>
+      reminderPriority[a.priority] - reminderPriority[b.priority] ||
+      a.date.localeCompare(b.date)
+  );
+
+const dismissReminder = (reminderId) => {
+  const updatedDismissals = [...dismissedReminders, reminderId];
+
+  setDismissedReminders(updatedDismissals);
+
+  localStorage.setItem(
+    "jobReminderDismissals",
+    JSON.stringify(updatedDismissals)
+  );
+};
 
 const filteredApplications = applications.filter((app) => {
   const matchesSearch =
@@ -808,6 +918,54 @@ if (deletedApplication) {
       </div>
     ))}
   </div>
+</section>
+
+<section className="reminders-section">
+  <div className="section-header">
+    <div>
+      <h2>Smart Application Reminders</h2>
+      <p>Prioritized actions for your job search.</p>
+    </div>
+    <span className="reminder-count">
+      {activeReminders.length} active
+    </span>
+  </div>
+
+  {activeReminders.length === 0 ? (
+    <p className="reminders-empty">
+      You're all caught up. No active reminders.
+    </p>
+  ) : (
+    <div className="reminder-list">
+      {activeReminders.map((reminder) => (
+        <article className="reminder-item" key={reminder.id}>
+          <div className="reminder-content">
+            <div className="reminder-heading">
+              <span
+                className={`reminder-priority priority-${reminder.priority.toLowerCase()}`}
+              >
+                {reminder.priority}
+              </span>
+              <span className="reminder-type">{reminder.type}</span>
+            </div>
+
+            <h3>{reminder.company}</h3>
+            <p>{reminder.jobTitle}</p>
+            <p>{reminder.message}</p>
+            <small>Date: {reminder.date}</small>
+          </div>
+
+          <button
+            type="button"
+            className="dismiss-reminder-button"
+            onClick={() => dismissReminder(reminder.id)}
+          >
+            Dismiss
+          </button>
+        </article>
+      ))}
+    </div>
+  )}
 </section>
 
 <section className="follow-up-section">

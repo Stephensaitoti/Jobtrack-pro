@@ -296,6 +296,157 @@ body {
   }
 }
 
+/* Smart Application Reminders */
+.reminders-section {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.reminders-section .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.reminder-count {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reminders-empty {
+  color: #64748b;
+  background: #f8fafc;
+  padding: 18px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.reminder-list {
+  display: grid;
+  gap: 14px;
+}
+
+.reminder-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #94a3b8;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.reminder-content {
+  min-width: 0;
+}
+
+.reminder-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.reminder-priority {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.priority-urgent {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.priority-high {
+  color: #c2410c;
+  background: #ffedd5;
+}
+
+.priority-medium {
+  color: #a16207;
+  background: #fef9c3;
+}
+
+.priority-upcoming {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.reminder-type {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reminder-item h3 {
+  margin: 0 0 5px;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.reminder-item p {
+  margin: 4px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.reminder-item small {
+  display: inline-block;
+  margin-top: 7px;
+  color: #64748b;
+}
+
+.dismiss-reminder-button {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dismiss-reminder-button:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 700px) {
+  .reminders-section {
+    padding: 18px;
+  }
+
+  .reminders-section .section-header {
+    align-items: flex-start;
+  }
+
+  .reminder-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .dismiss-reminder-button {
+    width: 100%;
+  }
+}
+
 /* Applications */
 .applications-section {
   background: white;
