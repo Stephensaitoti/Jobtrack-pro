@@ -56,11 +56,21 @@ const selectedCompany = companies.find(
 );
 
 const relatedInterviews = selectedApplication
-  ? interviews.filter(
-      (interview) =>
+  ? interviews.filter((interview) => {
+      // New records have an applicationId property, even when explicitly unlinked.
+      if (Object.prototype.hasOwnProperty.call(interview, "applicationId")) {
+        return (
+          interview.applicationId !== null &&
+          Number(interview.applicationId) === Number(selectedApplication.id)
+        );
+      }
+
+      // Backward compatibility: older records without applicationId
+      return (
         interview.company === selectedApplication.company &&
         interview.jobTitle === selectedApplication.jobTitle
-    )
+      );
+    })
   : [];
 
 const addActivity = (type, company, jobTitle, details) => {
@@ -465,6 +475,9 @@ if (deletedApplication) {
             ...interview,
             company: formData.get("company"),
             jobTitle: formData.get("jobTitle"),
+            applicationId: formData.get("applicationId")
+              ? Number(formData.get("applicationId"))
+              : null,
             date: formData.get("date"),
             time: formData.get("time"),
             type: formData.get("type"),
@@ -495,6 +508,9 @@ if (deletedApplication) {
       id: Date.now(),
       company: formData.get("company"),
       jobTitle: formData.get("jobTitle"),
+      applicationId: formData.get("applicationId")
+        ? Number(formData.get("applicationId"))
+        : null,
       date: formData.get("date"),
       time: formData.get("time"),
       type: formData.get("type"),
@@ -1161,6 +1177,19 @@ defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
                 placeholder="e.g. SOC Analyst"
                 required
               />
+
+              <label>Link to Job Application (Optional)</label>
+              <select
+                name="applicationId"
+                defaultValue={selectedInterview?.applicationId ?? ""}
+              >
+                <option value="">Not linked to an application</option>
+                {applications.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {app.jobTitle} — {app.company}
+                  </option>
+                ))}
+              </select>
 
               <label>Interview Date</label>
               <input type="date" name="date" defaultValue={selectedInterview?.date || ""} required />
