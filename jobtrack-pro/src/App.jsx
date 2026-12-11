@@ -189,6 +189,12 @@ const handleAddApplication = (event) => {
     jobType: formData.get("jobType"),
     applicationDate: formData.get("applicationDate"),
     status: formData.get("status"),
+    statusHistory: [
+      {
+        status: formData.get("status"),
+        date: new Date().toISOString(),
+      },
+    ],
     notes: formData.get("notes"),
   };
 
@@ -216,34 +222,60 @@ const handleEditApplication = (event) => {
   const existingApplication = applications.find(
     (app) => app.id === editingId
   );
+
   const selectedCompanyId = formData.get("companyId");
   const selectedCompany = companies.find(
     (company) => String(company.id) === selectedCompanyId
   );
+
   const legacyCompany = selectedCompanyId?.startsWith("legacy:")
     ? selectedCompanyId.slice(7)
     : null;
+
   const companyName =
     selectedCompany?.name ??
     legacyCompany ??
     existingApplication?.company ??
     "";
 
- const updatedApplications = applications.map((app) =>
-    app.id === editingId
-      ? {
-          ...app,
-          companyId: selectedCompany?.id ?? null,
-          company: companyName,
-          jobTitle: formData.get("jobTitle"),
-          location: formData.get("location"),
-          jobType: formData.get("jobType"),
-          applicationDate: formData.get("applicationDate"),
-          status: formData.get("status"),
-          notes: formData.get("notes"),
-        }
-      : app
-  );
+  const newStatus = formData.get("status");
+
+  const updatedApplications = applications.map((app) => {
+    if (app.id !== editingId) return app;
+
+    const previousHistory = app.statusHistory ?? [
+      {
+        status: app.status,
+        date: app.applicationDate
+          ? new Date(app.applicationDate).toISOString()
+          : new Date().toISOString(),
+      },
+    ];
+
+    const statusHistory =
+      app.status === newStatus
+        ? previousHistory
+        : [
+            ...previousHistory,
+            {
+              status: newStatus,
+              date: new Date().toISOString(),
+            },
+          ];
+
+    return {
+      ...app,
+      companyId: selectedCompany?.id ?? null,
+      company: companyName,
+      jobTitle: formData.get("jobTitle"),
+      location: formData.get("location"),
+      jobType: formData.get("jobType"),
+      applicationDate: formData.get("applicationDate"),
+      status: newStatus,
+      statusHistory,
+      notes: formData.get("notes"),
+    };
+  });
 
   setApplications(updatedApplications);
 
@@ -251,24 +283,23 @@ const handleEditApplication = (event) => {
     "jobApplications",
     JSON.stringify(updatedApplications)
   );
-const newStatus = formData.get("status");
 
-if (existingApplication && existingApplication.status !== newStatus) {
-  const activityDetails =
-    newStatus === "Offer"
-      ? `Offer received (previous status: ${existingApplication.status})`
-      : `Status changed from ${existingApplication.status} to ${newStatus}`;
+  if (existingApplication && existingApplication.status !== newStatus) {
+    const activityDetails =
+      newStatus === "Offer"
+        ? `Offer received (previous status: ${existingApplication.status})`
+        : `Status changed from ${existingApplication.status} to ${newStatus}`;
 
-  addActivity(
-    newStatus === "Offer" ? "Offer Received" : "Status Updated",
-    existingApplication.company,
-    existingApplication.jobTitle,
-    activityDetails
-  );
-}
+    addActivity(
+      newStatus === "Offer" ? "Offer Received" : "Status Updated",
+      existingApplication.company,
+      existingApplication.jobTitle,
+      activityDetails
+    );
+  }
 
-setEditingId(null);
-setShowModal(false);
+  setEditingId(null);
+  setShowModal(false);
 };
 
 const openEditModal = (id) => {
@@ -771,6 +802,27 @@ if (deletedApplication) {
 
             <div className="application-card">
               <div>
+                <h3>Application Status History</h3>
+
+                {!selectedApplication.statusHistory ||
+                selectedApplication.statusHistory.length === 0 ? (
+                  <p>No status history available yet.</p>
+                ) : (
+                  <div className="status-history">
+                    {[...selectedApplication.statusHistory]
+                      .reverse()
+                      .map((entry, index) => (
+                        <div
+                          className="status-history-item"
+                          key={`${entry.date}-${index}`}
+                        >
+                          <strong>{entry.status}</strong>
+                          <p>{new Date(entry.date).toLocaleString()}</p>
+                        </div>
+                      ))}
+                  </div>
+                )}
+
                 <h3>Related Interviews</h3>
 
                 {relatedInterviews.length === 0 ? (
