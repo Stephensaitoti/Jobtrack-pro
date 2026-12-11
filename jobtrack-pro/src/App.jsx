@@ -17,6 +17,8 @@ import "./App.css";
 function App() {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [selectedApplicationCompanyId, setSelectedApplicationCompanyId] = useState("");
+  const [returnToApplication, setReturnToApplication] = useState(false);
   const [applications, setApplications] = useState(() => {
     const savedApplications = localStorage.getItem("jobApplications");
     return savedApplications ? JSON.parse(savedApplications) : [];
@@ -66,7 +68,7 @@ const relatedInterviews = selectedApplication
       if (Object.prototype.hasOwnProperty.call(interview, "applicationId")) {
         return (
           interview.applicationId !== null &&
-          Number(interview.applicationId) === Number(selectedApplication.id)
+          String(interview.applicationId) === String(selectedApplication.id)
         );
       }
 
@@ -572,6 +574,14 @@ const handleCompleteFollowUp = (id) => {
 };
 
 const openEditModal = (id) => {
+  const app = applications.find((item) => item.id === id);
+  const linkedCompany = companies.find(
+    (company) => String(company.id) === String(app?.companyId)
+  );
+  setSelectedApplicationCompanyId(
+    linkedCompany ? String(linkedCompany.id) : app?.company ? `legacy:${app.company}` : ""
+  );
+  setReturnToApplication(false);
   setEditingId(id);
   setShowModal(true);
 };
@@ -630,10 +640,15 @@ if (deletedApplication) {
       JSON.stringify(updatedCompanies)
     );
 
+    if (returnToApplication) {
+      setSelectedApplicationCompanyId(String(newCompany.id));
+    }
+    setReturnToApplication(false);
     setShowCompanyModal(false);
   };
 
   const openCompanyEditModal = (id) => {
+    setReturnToApplication(false);
     setEditingCompanyId(id);
     setShowCompanyModal(true);
   };
@@ -735,7 +750,7 @@ if (deletedApplication) {
             company: formData.get("company"),
             jobTitle: formData.get("jobTitle"),
             applicationId: formData.get("applicationId")
-              ? Number(formData.get("applicationId"))
+              ? formData.get("applicationId")
               : null,
             date: formData.get("date"),
             time: formData.get("time"),
@@ -768,7 +783,7 @@ if (deletedApplication) {
       company: formData.get("company"),
       jobTitle: formData.get("jobTitle"),
       applicationId: formData.get("applicationId")
-        ? Number(formData.get("applicationId"))
+        ? formData.get("applicationId")
         : null,
       date: formData.get("date"),
       time: formData.get("time"),
@@ -843,6 +858,8 @@ if (deletedApplication) {
             className="add-button"
            onClick={() => {
   setEditingId(null);
+  setSelectedApplicationCompanyId("");
+  setReturnToApplication(false);
   setShowModal(true);
 }}
           >
@@ -1392,7 +1409,11 @@ if (deletedApplication) {
               <button
                 className="add-button"
                 type="button"
-                onClick={() => setShowCompanyModal(true)}
+                onClick={() => {
+                  setEditingCompanyId(null);
+                  setReturnToApplication(false);
+                  setShowCompanyModal(true);
+                }}
               >
                 + Add Company
               </button>
@@ -1450,16 +1471,8 @@ if (deletedApplication) {
   <label>Company Name</label>
 <select
   name="companyId"
-  defaultValue={(() => {
-    const app = applications.find((app) => app.id === editingId);
-    const linkedCompany = companies.find(
-      (company) => String(company.id) === String(app?.companyId)
-    );
-
-    if (linkedCompany) return String(linkedCompany.id);
-    if (app?.company) return `legacy:${app.company}`;
-    return "";
-  })()}
+  value={selectedApplicationCompanyId}
+  onChange={(event) => setSelectedApplicationCompanyId(event.target.value)}
   required
 >
   <option value="">Select a company</option>
@@ -1483,6 +1496,18 @@ if (deletedApplication) {
     ) : null;
   })()}
 </select>
+
+<button
+  type="button"
+  className="view-button"
+  onClick={() => {
+    setEditingCompanyId(null);
+    setReturnToApplication(true);
+    setShowCompanyModal(true);
+  }}
+>
+  + Add New Company
+</button>
 
 <label>Job Title</label>
 <input
@@ -1738,6 +1763,7 @@ defaultValue={applications.find((app) => app.id === editingId)?.notes || ""}
                   onClick={() => {
                     setShowCompanyModal(false);
                     setEditingCompanyId(null);
+                    setReturnToApplication(false);
                   }}
                 >
                   Cancel
