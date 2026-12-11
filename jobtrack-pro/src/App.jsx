@@ -80,7 +80,7 @@ const relatedInterviews = selectedApplication
 
 const addActivity = (type, company, jobTitle, details) => {
   const newActivity = {
-    id: Date.now(),
+    id: crypto.randomUUID(),
     type,
     company,
     jobTitle,
@@ -409,7 +409,7 @@ const handleAddApplication = (event) => {
     : null;
 
   const newApplication = {
-    id: Date.now(),
+    id: crypto.randomUUID(),
     companyId: selectedCompany?.id ?? null,
     company: selectedCompany?.name ?? legacyCompany ?? "",
     jobTitle: formData.get("jobTitle"),
