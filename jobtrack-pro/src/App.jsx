@@ -233,6 +233,34 @@ const jobSearchInsights = [
 ];
 
 
+// Smart Follow-up Management
+const today = new Date();
+const todayKey = `${today.getFullYear()}-${String(
+  today.getMonth() + 1
+).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+const upcomingFollowUps = applications
+  .filter(
+    (app) =>
+      app.followUpDate &&
+      app.followUpStatus !== "Completed" &&
+      app.followUpDate >= todayKey
+  )
+  .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+
+const overdueFollowUps = applications
+  .filter(
+    (app) =>
+      app.followUpDate &&
+      app.followUpStatus !== "Completed" &&
+      app.followUpDate < todayKey
+  )
+  .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate));
+
+const completedFollowUps = applications.filter(
+  (app) => app.followUpStatus === "Completed"
+);
+
 const filteredApplications = applications.filter((app) => {
   const matchesSearch =
     app.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -278,6 +306,8 @@ const handleAddApplication = (event) => {
     location: formData.get("location"),
     jobType: formData.get("jobType"),
     applicationDate: formData.get("applicationDate"),
+    followUpDate: formData.get("followUpDate"),
+    followUpStatus: formData.get("followUpDate") ? "Scheduled" : "Not Scheduled",
     status: formData.get("status"),
     statusHistory: [
       {
@@ -361,6 +391,14 @@ const handleEditApplication = (event) => {
       location: formData.get("location"),
       jobType: formData.get("jobType"),
       applicationDate: formData.get("applicationDate"),
+      followUpDate: formData.get("followUpDate"),
+      followUpStatus: formData.get("followUpDate")
+        ? (
+            app.followUpDate === formData.get("followUpDate")
+              ? app.followUpStatus || "Scheduled"
+              : "Scheduled"
+          )
+        : "Not Scheduled",
       status: newStatus,
       statusHistory,
       notes: formData.get("notes"),
@@ -390,6 +428,37 @@ const handleEditApplication = (event) => {
 
   setEditingId(null);
   setShowModal(false);
+};
+
+const handleCompleteFollowUp = (id) => {
+  const application = applications.find((app) => app.id === id);
+
+  if (!application || !application.followUpDate) return;
+  if (application.followUpStatus === "Completed") return;
+
+  const updatedApplications = applications.map((app) =>
+    app.id === id
+      ? {
+          ...app,
+          followUpStatus: "Completed",
+          followUpCompletedAt: new Date().toISOString(),
+        }
+      : app
+  );
+
+  setApplications(updatedApplications);
+
+  localStorage.setItem(
+    "jobApplications",
+    JSON.stringify(updatedApplications)
+  );
+
+  addActivity(
+    "Follow-up Completed",
+    application.company,
+    application.jobTitle,
+    `Follow-up completed for ${application.followUpDate}`
+  );
 };
 
 const openEditModal = (id) => {
@@ -738,6 +807,70 @@ if (deletedApplication) {
         <span>{insight.description}</span>
       </div>
     ))}
+  </div>
+</section>
+
+<section className="follow-up-section">
+  <div className="section-header">
+    <h2>Smart Follow-up Management</h2>
+    <p>Keep track of upcoming, overdue and completed follow-ups.</p>
+  </div>
+
+  <div className="follow-up-grid">
+    <div className="follow-up-card">
+      <h3>📅 Upcoming ({upcomingFollowUps.length})</h3>
+
+      {upcomingFollowUps.length === 0 ? (
+        <p>No upcoming follow-ups.</p>
+      ) : (
+        upcomingFollowUps.map((app) => (
+          <div className="follow-up-item" key={app.id}>
+            <h4>{app.company}</h4>
+            <p>{app.jobTitle}</p>
+            <p>Due: {app.followUpDate}</p>
+            <button onClick={() => handleCompleteFollowUp(app.id)}>
+              Mark Completed
+            </button>
+          </div>
+        ))
+      )}
+    </div>
+
+    <div className="follow-up-card">
+      <h3>⚠️ Overdue ({overdueFollowUps.length})</h3>
+
+      {overdueFollowUps.length === 0 ? (
+        <p>No overdue follow-ups.</p>
+      ) : (
+        overdueFollowUps.map((app) => (
+          <div className="follow-up-item" key={app.id}>
+            <h4>{app.company}</h4>
+            <p>{app.jobTitle}</p>
+            <p>Due: {app.followUpDate}</p>
+            <button onClick={() => handleCompleteFollowUp(app.id)}>
+              Mark Completed
+            </button>
+          </div>
+        ))
+      )}
+    </div>
+
+    <div className="follow-up-card">
+      <h3>✅ Completed ({completedFollowUps.length})</h3>
+
+      {completedFollowUps.length === 0 ? (
+        <p>No completed follow-ups yet.</p>
+      ) : (
+        completedFollowUps.map((app) => (
+          <div className="follow-up-item" key={app.id}>
+            <h4>{app.company}</h4>
+            <p>{app.jobTitle}</p>
+            <p>Scheduled: {app.followUpDate}</p>
+            <p>Completed successfully</p>
+          </div>
+        ))
+      )}
+    </div>
   </div>
 </section>
 
@@ -1241,6 +1374,13 @@ defaultValue={applications.find((app) => app.id === editingId)?.applicationDate 
   <option>Rejected</option>
   <option>Offer</option>
 </select>
+
+<label>Follow-up Date</label>
+<input
+  type="date"
+  name="followUpDate"
+  defaultValue={applications.find((app) => app.id === editingId)?.followUpDate || ""}
+/>
 
 <label>Notes</label>
 <textarea

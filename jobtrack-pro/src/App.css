@@ -228,6 +228,74 @@ body {
   }
 }
 
+/* Smart Follow-up Management */
+.follow-up-section {
+  margin-bottom: 35px;
+}
+
+.follow-up-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.follow-up-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  min-width: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.follow-up-card h3 {
+  margin: 0 0 15px;
+  font-size: 18px;
+}
+
+.follow-up-item {
+  padding: 14px 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.follow-up-item h4 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.follow-up-item p {
+  margin: 5px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.follow-up-item button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.follow-up-item button:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 1000px) {
+  .follow-up-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .follow-up-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Applications */
 .applications-section {
   background: white;
