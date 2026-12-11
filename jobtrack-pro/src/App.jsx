@@ -174,6 +174,65 @@ const interviewConversionRate =
 
 const offerConversionRate = successRate;
 
+// Job Search Insights
+const companyPerformance = Object.values(
+  applications.reduce((groups, app) => {
+    const company = app.company || "Unknown Company";
+
+    if (!groups[company]) {
+      groups[company] = {
+        company,
+        applications: 0,
+        interviewOpportunities: 0,
+      };
+    }
+
+    groups[company].applications += 1;
+
+    if (app.status === "Interview" || app.status === "Offer") {
+      groups[company].interviewOpportunities += 1;
+    }
+
+    return groups;
+  }, {})
+);
+
+const topInterviewCompany = companyPerformance
+  .filter((company) => company.interviewOpportunities > 0)
+  .sort(
+    (a, b) =>
+      b.interviewOpportunities - a.interviewOpportunities
+  )[0] || null;
+
+const jobSearchInsights = [
+  {
+    title: "Application Pipeline",
+    value: totalApplications,
+    description:
+      totalApplications === 0
+        ? "Add applications to start tracking your job search."
+        : `${pendingCount} applications are still awaiting responses.`,
+  },
+  {
+    title: "Employer Engagement",
+    value: topInterviewCompany
+      ? topInterviewCompany.company
+      : "Not available",
+    description: topInterviewCompany
+      ? `${topInterviewCompany.interviewOpportunities} application${topInterviewCompany.interviewOpportunities === 1 ? "" : "s"} reached interview or offer at this company.`
+      : "No applications have reached the interview or offer stage yet.",
+  },
+  {
+    title: "Follow-up Priorities",
+    value: pendingCount,
+    description:
+      pendingCount > 0
+        ? "Consider following up on applications awaiting responses."
+        : "No applications are currently awaiting responses.",
+  },
+];
+
+
 const filteredApplications = applications.filter((app) => {
   const matchesSearch =
     app.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -662,6 +721,23 @@ if (deletedApplication) {
     <p>Offer Conversion</p>
     <h2>{offerConversionRate}%</h2>
     <span>{offerCount} offers received</span>
+  </div>
+</section>
+
+<section className="job-insights-section">
+  <div className="section-header">
+    <h2>Job Search Insights</h2>
+    <p>Understand your job search performance and priorities.</p>
+  </div>
+
+  <div className="job-insights-grid">
+    {jobSearchInsights.map((insight) => (
+      <div className="stat-card job-insight-card" key={insight.title}>
+        <p>{insight.title}</p>
+        <h2>{insight.value}</h2>
+        <span>{insight.description}</span>
+      </div>
+    ))}
   </div>
 </section>
 
