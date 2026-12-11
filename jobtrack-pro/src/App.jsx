@@ -153,6 +153,27 @@ const successRate =
   totalApplications === 0
     ? 0
     : Math.round((offerCount / totalApplications) * 100);
+// Application Intelligence Metrics
+const rejectedCount = applications.filter(
+  (app) => app.status === "Rejected"
+).length;
+
+const responseCount = interviewCount + rejectedCount + offerCount;
+
+const interviewConversionCount = interviewCount + offerCount;
+
+const responseRate =
+  totalApplications === 0
+    ? 0
+    : Math.round((responseCount / totalApplications) * 100);
+
+const interviewConversionRate =
+  totalApplications === 0
+    ? 0
+    : Math.round((interviewConversionCount / totalApplications) * 100);
+
+const offerConversionRate = successRate;
+
 const filteredApplications = applications.filter((app) => {
   const matchesSearch =
     app.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -624,6 +645,25 @@ if (deletedApplication) {
 </div>
 </section>
 
+<section className="intelligence-grid">
+  <div className="stat-card intelligence-card">
+    <p>Response Rate</p>
+    <h2>{responseRate}%</h2>
+    <span>{responseCount} applications received an outcome</span>
+  </div>
+
+  <div className="stat-card intelligence-card">
+    <p>Interview Conversion</p>
+    <h2>{interviewConversionRate}%</h2>
+    <span>{interviewConversionCount} applications reached interview or offer</span>
+  </div>
+
+  <div className="stat-card intelligence-card">
+    <p>Offer Conversion</p>
+    <h2>{offerConversionRate}%</h2>
+    <span>{offerCount} offers received</span>
+  </div>
+</section>
 
 <section className="chart-section">
   <div className="section-header">
